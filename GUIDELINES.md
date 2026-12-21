@@ -45,7 +45,8 @@ object is orphaned. Persist and flush as soon as the upload succeeds.
 ## 3. Media Collections
 
 A media column is a JSONB list of `Media` ids (`#[ORM\Column(type: 'media')]`). Reading it returns an
-array of lazy references keyed by id.
+array of lazy references keyed by id. An entity in Doctrine's second-level cache gets them back managed too
+(`MediaReferenceListener`), so its media load and can be removed.
 
 ```php
 use Cesurapp\MediaBundle\Entity\MediaSuperClass;

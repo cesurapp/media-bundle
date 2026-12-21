@@ -7,6 +7,7 @@ use Cesurapp\MediaBundle\EventListener\MediaRemovedListener;
 use Cesurapp\MediaBundle\Exception\FileValidationException;
 use Cesurapp\MediaBundle\Manager\MediaManager;
 use Cesurapp\MediaBundle\Repository\MediaRepository;
+use Cesurapp\MediaBundle\Tests\Entity\CachedEntity;
 use Cesurapp\MediaBundle\Tests\Entity\TestEntity;
 use Cesurapp\MediaBundle\Type\MediaType;
 use Cesurapp\StorageBundle\Client\DriverInterface;
@@ -263,6 +264,40 @@ class HardeningTest extends KernelTestCase
         $this->assertTrue($device->exists($media->getPath()));
 
         self::getContainer()->get(MediaRemovedListener::class)->reset();
+        $this->assertFalse($device->exists($media->getPath()));
+    }
+
+    /** An entity read from the second-level cache: its media load, are no change to write, and can be removed. */
+    public function testMediaOfACachedEntityIsManaged(): void
+    {
+        $media = $this->manager->uploadFromContent('cached', 'text/plain', 'txt');
+        $device = $this->storage->device($media->getStorage());
+        $entity = new CachedEntity()->setMedia([$media]);
+        $this->em->persist($media);
+        $this->em->persist($entity);
+        $this->em->flush();
+
+        // The entry of a flush holds the whole media; the entry of a read from the database, its id alone
+        $cache = $this->em->getCache();
+        $cache->evictEntityRegions();
+        $this->em->clear();
+        $this->em->find(CachedEntity::class, $entity->getId());
+
+        foreach (['find', 'getReference'] as $read) {
+            $this->em->clear();
+            $this->assertTrue($cache->containsEntity(CachedEntity::class, $entity->getId()));
+            $cached = $this->em->$read(CachedEntity::class, $entity->getId());
+            $reference = current($cached->getMedia());
+
+            $this->assertTrue($this->em->contains($reference));
+            $this->assertSame($media->getPath(), $reference->getPath());
+
+            $this->em->getUnitOfWork()->computeChangeSets();
+            $this->assertSame([], $this->em->getUnitOfWork()->getEntityChangeSet($cached));
+        }
+
+        $this->em->remove($reference);
+        $this->em->flush();
         $this->assertFalse($device->exists($media->getPath()));
     }
 

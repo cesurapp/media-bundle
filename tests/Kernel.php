@@ -54,6 +54,11 @@ class Kernel extends BaseKernel
                 // Keep a minimal, compatible ORM configuration for tests.
                 'auto_mapping' => true,
                 'naming_strategy' => 'doctrine.orm.naming_strategy.underscore_number_aware',
+                // CachedEntity alone. A pool on disk: it serializes, as an app's does
+                'second_level_cache' => [
+                    'enabled' => true,
+                    'region_cache_driver' => ['type' => 'pool', 'pool' => 'cache.app'],
+                ],
                 'mappings' => [
                     'MediaBundle' => [
                         'type' => 'attribute',
