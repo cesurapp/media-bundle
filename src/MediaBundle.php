@@ -2,9 +2,7 @@
 
 namespace Cesurapp\MediaBundle;
 
-use Doctrine\DBAL\Types\Type;
 use Cesurapp\MediaBundle\Manager\MediaManager;
-use Cesurapp\MediaBundle\Type\MediaType;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -12,20 +10,6 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
 class MediaBundle extends AbstractBundle
 {
-    public function __construct()
-    {
-        if (!Type::getTypeRegistry()->has('media')) {
-            Type::getTypeRegistry()->register('media', new MediaType());
-        }
-    }
-
-    public function boot(): void
-    {
-        /** @var MediaType $type */
-        $type = Type::getType('media');
-        $type->setEntityManager($this->container->get('doctrine')->getManager());
-    }
-
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         // Set Autoconfigure
@@ -34,6 +18,7 @@ class MediaBundle extends AbstractBundle
         $services->load('Cesurapp\\MediaBundle\\EventListener\\', 'EventListener');
         $services->load('Cesurapp\\MediaBundle\\Command\\', 'Command');
         $services->load('Cesurapp\\MediaBundle\\Repository\\', 'Repository');
+        $services->load('Cesurapp\\MediaBundle\\Type\\', 'Type');
 
         // Media Manager
         $manager = $services->set(MediaManager::class, MediaManager::class)->arg('$proxy', $config['proxy']);

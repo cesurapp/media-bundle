@@ -14,7 +14,7 @@ class MediaTypeTest extends TestCase
 {
     public function testPostgreSQLDeclarationIsJsonb(): void
     {
-        $this->assertSame('JSONB', new MediaType()->getSQLDeclaration([], new PostgreSQLPlatform()));
+        $this->assertSame('JSONB', $this->type()->getSQLDeclaration([], new PostgreSQLPlatform()));
     }
 
     public function testPlatformWithoutJsonbFallsBackToJson(): void
@@ -23,7 +23,7 @@ class MediaTypeTest extends TestCase
 
         $this->assertSame(
             $platform->getJsonTypeDeclarationSQL([]),
-            new MediaType()->getSQLDeclaration([], $platform)
+            $this->type()->getSQLDeclaration([], $platform)
         );
     }
 
@@ -37,8 +37,7 @@ class MediaTypeTest extends TestCase
             fn (string $class, UuidV7 $id) => $id->equals($first->getId()) ? $first : $second
         );
 
-        $type = new MediaType();
-        $type->setEntityManager($em);
+        $type = $this->type($em);
         $platform = new PostgreSQLPlatform();
 
         $stored = $type->convertToDatabaseValue([$first, $second], $platform);
@@ -54,10 +53,15 @@ class MediaTypeTest extends TestCase
 
     public function testNullValues(): void
     {
-        $type = new MediaType();
+        $type = $this->type();
         $platform = new PostgreSQLPlatform();
 
         $this->assertNull($type->convertToDatabaseValue(null, $platform));
         $this->assertSame([], $type->convertToPHPValue(null, $platform));
+    }
+
+    private function type(?EntityManagerInterface $em = null): MediaType
+    {
+        return new MediaType($em ?? $this->createStub(EntityManagerInterface::class));
     }
 }

@@ -7,7 +7,6 @@ use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsEntityListener;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\ParameterType;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\PostFlushEventArgs;
 use Doctrine\ORM\Event\PreRemoveEventArgs;
@@ -129,7 +128,7 @@ class MediaRemovedListener implements ResetInterface
     {
         $metadata = $em->getClassMetadata(Media::class);
         $connection = $em->getConnection();
-        $type = Type::getType($metadata->getTypeOfField('id') ?? 'uuid');
+        $type = $connection->getConfiguration()->getTypeProvider()->get($metadata->getTypeOfField('id') ?? 'uuid');
         $platform = $connection->getDatabasePlatform();
         $quote = $em->getConfiguration()->getQuoteStrategy();
         $column = $quote->getColumnName('id', $metadata, $platform);

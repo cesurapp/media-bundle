@@ -6,7 +6,7 @@ use Cesurapp\MediaBundle\Validator\Base64FileValidator;
 use Cesurapp\MediaBundle\Validator\Base64FileValidatorValidator;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
-use Symfony\Component\Validator\Violation\ConstraintViolationBuilderInterface;
+use Symfony\Component\Validator\Violation\ConstraintViolationBuilder;
 
 class ValidatorTest extends TestCase
 {
@@ -64,7 +64,7 @@ class ValidatorTest extends TestCase
             maxSize: 1024 // 1024 KB = 1 MB
         );
 
-        $violationBuilder = $this->createMock(ConstraintViolationBuilderInterface::class);
+        $violationBuilder = $this->createMock(ConstraintViolationBuilder::class);
         $violationBuilder->expects($this->exactly(2))
             ->method('setParameter')
             ->willReturnSelf();
@@ -91,7 +91,7 @@ class ValidatorTest extends TestCase
             replaceData: false
         );
 
-        $violationBuilder = $this->createMock(ConstraintViolationBuilderInterface::class);
+        $violationBuilder = $this->createMock(ConstraintViolationBuilder::class);
         $violationBuilder->expects($this->exactly(2))
             ->method('setParameter')
             ->willReturnSelf();
@@ -110,7 +110,7 @@ class ValidatorTest extends TestCase
     {
         $constraint = new Base64FileValidator();
 
-        $violationBuilder = $this->createMock(ConstraintViolationBuilderInterface::class);
+        $violationBuilder = $this->createMock(ConstraintViolationBuilder::class);
         $violationBuilder->expects($this->once())
             ->method('addViolation');
 
@@ -146,7 +146,7 @@ class ValidatorTest extends TestCase
     {
         $constraint = new Base64FileValidator();
 
-        $violationBuilder = $this->createMock(ConstraintViolationBuilderInterface::class);
+        $violationBuilder = $this->createMock(ConstraintViolationBuilder::class);
         $violationBuilder->expects($this->once())
             ->method('addViolation');
 

@@ -14,7 +14,7 @@ Media management bundle for Symfony, built on top of `cesurapp/storage-bundle`.
 
 ## Installation
 
-**Requirements:** PHP 8.4+, Symfony 8.1+, `ext-gd`, `ext-fileinfo`
+**Requirements:** PHP 8.4+, Symfony 8.1+, Doctrine ORM 3.8+, DBAL 4.6+, `ext-gd`, `ext-fileinfo`
 
 ```bash
 composer require cesurapp/media-bundle
@@ -134,6 +134,8 @@ bin/console media:status   # file count and total size
 
 ## Upgrading
 
+- The `media` column type is a service DoctrineBundle 3.4 registers on each connection: `Type::getType('media')` no longer
+  finds it, and `MediaType` takes the entity manager in its constructor (`setEntityManager()` is gone).
 - `media.mime` is now `VARCHAR(255)` (was 40, too short for Office types): generate a migration.
 - `size` is the stored byte count (after compression). Rows written before keep the original upload size.
 - `uploadHttpFile()` throws `FileValidationException` for invalid files instead of logging and returning the raw `UploadedFile`.

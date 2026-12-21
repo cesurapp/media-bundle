@@ -2,6 +2,7 @@
 
 namespace Cesurapp\MediaBundle\Type;
 
+use Doctrine\Bundle\DoctrineBundle\Attribute\AsDbalType;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Types\Exception\InvalidFormat;
 use Doctrine\DBAL\Types\Exception\ValueNotConvertible;
@@ -14,9 +15,12 @@ use Symfony\Component\Uid\UuidV7;
 /**
  * Doctrine Media Type Stored in JSONB.
  */
+#[AsDbalType('media')]
 class MediaType extends Type
 {
-    private EntityManagerInterface $entityManager;
+    public function __construct(private readonly EntityManagerInterface $entityManager)
+    {
+    }
 
     public function getSQLDeclaration(array $column, AbstractPlatform $platform): string
     {
@@ -67,10 +71,5 @@ class MediaType extends Type
         } catch (\JsonException|InvalidUidException|\TypeError $e) {
             throw ValueNotConvertible::new($value, $this->getName(), $e->getMessage(), $e);
         }
-    }
-
-    public function setEntityManager(EntityManagerInterface $em): void
-    {
-        $this->entityManager = $em;
     }
 }

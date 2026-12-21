@@ -224,7 +224,7 @@ class HardeningTest extends KernelTestCase
 
     public function testMediaColumnIsAlwaysJsonList(): void
     {
-        $type = new MediaType();
+        $type = new MediaType($this->em);
         $first = new Media();
         $second = new Media();
 
